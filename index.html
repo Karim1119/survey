@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استطلاع رأي - الجلسات العلاجية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2D7D90;
+            --primary-light: #E8F4F6;
+            --primary-dark: #1D5A68;
+            --success: #4CAF50;
+            --success-light: #E8F5E9;
+            --text: #2C3E50;
+            --text-light: #6B7C8A;
+            --bg: #FAFBFC;
+            --white: #FFFFFF;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+            --radius: 16px;
+            --radius-sm: 12px;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.7;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 0 0 32px 32px;
+            margin: -20px -20px 30px -20px;
+            color: var(--white);
+        }
+
+        .header-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 32px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--primary-light);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        /* Rating Scale (1-5) */
+        .rating-scale {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .rating-btn {
+            width: 56px;
+            height: 56px;
+            border: 2px solid #E0E5EA;
+            background: var(--white);
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .rating-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .rating-btn.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--white);
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(45, 125, 144, 0.3);
+        }
+
+        .rating-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        /* Yes/No Buttons */
+        .choice-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            flex: 1;
+            padding: 18px 12px;
+            border: 2px solid #E0E5EA;
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .choice-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .choice-btn.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--white);
+        }
+
+        .choice-btn .icon {
+            font-size: 22px;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 16px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .nav-btn.primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+        }
+
+        .nav-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .nav-btn.primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .nav-btn.secondary {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Sending state */
+        .nav-btn.sending {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Thank You Screen */
+        .thank-you {
+            text-align: center;
+            padding: 60px 20px;
+            display: none;
+        }
+
+        .thank-you.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .thank-you-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--success-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 50px;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .thank-you h2 {
+            font-size: 28px;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+
+        .thank-you p {
+            font-size: 18px;
+            color: var(--text-light);
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* Error message */
+        .error-msg {
+            background: #FFF3F3;
+            color: #D32F2F;
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            margin-top: 16px;
+            font-size: 16px;
+            display: none;
+        }
+
+        .error-msg.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @media (max-width: 400px) {
+            .rating-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 18px;
+            }
+            .question-text {
+                font-size: 18px;
+            }
+            .choice-btn {
+                padding: 16px 8px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header" id="headerSection">
+            <div class="header-icon">💬</div>
+            <h1>رأيك يهمنا</h1>
+            <p>ساعدنا في تحسين جودة الخدمة من خلال الإجابة على أسئلة قصيرة</p>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-text">
+                <span id="progressLabel">السؤال ١ من ٨</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Questions -->
+        <div id="surveyForm">
+            <!-- Q1 -->
+            <div class="question-card active" data-question="1">
+                <span class="question-number">السؤال ١</span>
+                <p class="question-text">ما مدى سهولة حجز المواعيد والالتزام بها؟</p>
+                <div class="rating-scale" data-name="سهولة_حجز_المواعيد">
+                    <button type="button" class="rating-btn" data-value="1">١</button>
+                    <button type="button" class="rating-btn" data-value="2">٢</button>
+                    <button type="button" class="rating-btn" data-value="3">٣</button>
+                    <button type="button" class="rating-btn" data-value="4">٤</button>
+                    <button type="button" class="rating-btn" data-value="5">٥</button>
+                </div>
+                <div class="rating-labels">
+                    <span>ضعيف</span>
+                    <span>ممتاز</span>
+                </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="question-card" data-question="2">
+                <span class="question-number">السؤال ٢</span>
+                <p class="question-text">ما مدى مناسبة بيئة الجلسة؟ (الهدوء، الخصوصية، الراحة)</p>
+                <div class="rating-scale" data-name="بيئة_الجلسة">
+                    <button type="button" class="rating-btn" data-value="1">١</button>
+                    <button type="button" class="rating-btn" data-value="2">٢</button>
+                    <button type="button" class="rating-btn" data-value="3">٣</button>
+                    <button type="button" class="rating-btn" data-value="4">٤</button>
+                    <button type="button" class="rating-btn" data-value="5">٥</button>
+                </div>
+                <div class="rating-labels">
+                    <span>ضعيف</span>
+                    <span>ممتاز</span>
+                </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="question-card" data-question="3">
+                <span class="question-number">السؤال ٣</span>
+                <p class="question-text">ما مدى وضوح السياسات؟ (الاعتذار، الرسوم، مدة الجلسة)</p>
+                <div class="rating-scale" data-name="وضوح_السياسات">
+                    <button type="button" class="rating-btn" data-value="1">١</button>
+                    <button type="button" class="rating-btn" data-value="2">٢</button>
+                    <button type="button" class="rating-btn" data-value="3">٣</button>
+                    <button type="button" class="rating-btn" data-value="4">٤</button>
+                    <button type="button" class="rating-btn" data-value="5">٥</button>
+                </div>
+                <div class="rating-labels">
+                    <span>ضعيف</span>
+                    <span>ممتاز</span>
+                </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="question-card" data-question="4">
+                <span class="question-number">السؤال ٤</span>
+                <p class="question-text">هل تشعر بالراحة في الحديث مع المعالج؟</p>
+                <div class="choice-buttons" data-name="الراحة_مع_المعالج">
+                    <button type="button" class="choice-btn" data-value="نعم">
+                        <span class="icon">✓</span>
+                        <span>نعم</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="إلى حد ما">
+                        <span class="icon">~</span>
+                        <span>إلى حد ما</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="لا">
+                        <span class="icon">✗</span>
+                        <span>لا</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="question-card" data-question="5">
+                <span class="question-number">السؤال ٥</span>
+                <p class="question-text">هل تشعر بأنك مسموع ومُقدَّر دون إطلاق أحكام؟</p>
+                <div class="choice-buttons" data-name="الشعور_بالتقدير">
+                    <button type="button" class="choice-btn" data-value="نعم">
+                        <span class="icon">✓</span>
+                        <span>نعم</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="إلى حد ما">
+                        <span class="icon">~</span>
+                        <span>إلى حد ما</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="لا">
+                        <span class="icon">✗</span>
+                        <span>لا</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Q6 -->
+            <div class="question-card" data-question="6">
+                <span class="question-number">السؤال ٦</span>
+                <p class="question-text">هل تشعر أن الأهداف التي تم وضعها يتم العمل عليها؟</p>
+                <div class="choice-buttons" data-name="العمل_على_الأهداف">
+                    <button type="button" class="choice-btn" data-value="نعم">
+                        <span class="icon">✓</span>
+                        <span>نعم</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="إلى حد ما">
+                        <span class="icon">~</span>
+                        <span>إلى حد ما</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="لا">
+                        <span class="icon">✗</span>
+                        <span>لا</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Q7 -->
+            <div class="question-card" data-question="7">
+                <span class="question-number">السؤال ٧</span>
+                <p class="question-text">هل تجد التمارين أو المهام المنزلية مفيدة وعملية؟</p>
+                <div class="choice-buttons" data-name="التمارين_المنزلية">
+                    <button type="button" class="choice-btn" data-value="نعم">
+                        <span class="icon">✓</span>
+                        <span>نعم</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="إلى حد ما">
+                        <span class="icon">~</span>
+                        <span>إلى حد ما</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="لا">
+                        <span class="icon">✗</span>
+                        <span>لا</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Q8 -->
+            <div class="question-card" data-question="8">
+                <span class="question-number">السؤال ٨</span>
+                <p class="question-text">هل تشعر بتقدم ملموس في حالتك أو طريقة تعاملك مع الأمور؟</p>
+                <div class="choice-buttons" data-name="التقدم_الملموس">
+                    <button type="button" class="choice-btn" data-value="نعم">
+                        <span class="icon">✓</span>
+                        <span>نعم</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="إلى حد ما">
+                        <span class="icon">~</span>
+                        <span>إلى حد ما</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-value="لا">
+                        <span class="icon">✗</span>
+                        <span>لا</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="nav-buttons" id="navButtons">
+                <button type="button" class="nav-btn secondary" id="prevBtn" style="display: none;">
+                    <span>→</span>
+                    <span>السابق</span>
+                </button>
+                <button type="button" class="nav-btn primary" id="nextBtn" disabled>
+                    <span>التالي</span>
+                    <span>←</span>
+                </button>
+            </div>
+
+            <div class="error-msg" id="errorMsg">حدث خطأ، يرجى المحاولة مرة أخرى</div>
+        </div>
+
+        <!-- Thank You -->
+        <div class="thank-you" id="thankYou">
+            <div class="thank-you-icon">✓</div>
+            <h2>شكراً لك!</h2>
+            <p>نقدر وقتك ورأيك الكريم. ملاحظاتك تساعدنا في تقديم خدمة أفضل.</p>
+        </div>
+    </div>
+
+    <script>
+        const FORMSPREE_URL = 'https://formspree.io/f/mnjloqwr';
+        const totalQuestions = 8;
+        let currentQuestion = 1;
+        let answers = {};
+
+        const toArabicNum = n => n.toString().replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+        const progressFill = document.getElementById('progressFill');
+        const progressLabel = document.getElementById('progressLabel');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressContainer = document.getElementById('progressContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const navButtons = document.getElementById('navButtons');
+        const thankYou = document.getElementById('thankYou');
+        const surveyForm = document.getElementById('surveyForm');
+        const headerSection = document.getElementById('headerSection');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Rating buttons
+        document.querySelectorAll('.rating-scale').forEach(scale => {
+            scale.querySelectorAll('.rating-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    scale.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    answers[scale.dataset.name] = btn.dataset.value + ' من 5';
+                    nextBtn.disabled = false;
+                });
+            });
+        });
+
+        // Choice buttons
+        document.querySelectorAll('.choice-buttons').forEach(group => {
+            group.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    group.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    answers[group.dataset.name] = btn.dataset.value;
+                    nextBtn.disabled = false;
+                });
+            });
+        });
+
+        function updateProgress() {
+            const percent = Math.round((currentQuestion / totalQuestions) * 100);
+            progressFill.style.width = percent + '%';
+            progressLabel.textContent = `السؤال ${toArabicNum(currentQuestion)} من ${toArabicNum(totalQuestions)}`;
+            progressPercent.textContent = percent + '%';
+        }
+
+        function showQuestion(num) {
+            document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[data-question="${num}"]`).classList.add('active');
+
+            const card = document.querySelector(`[data-question="${num}"]`);
+            nextBtn.disabled = !card.querySelector('.selected');
+
+            prevBtn.style.display = num > 1 ? 'flex' : 'none';
+
+            if (num === totalQuestions) {
+                nextBtn.innerHTML = '<span>إرسال</span> <span>✓</span>';
+            } else {
+                nextBtn.innerHTML = '<span>التالي</span> <span>←</span>';
+            }
+
+            errorMsg.classList.remove('active');
+            updateProgress();
+        }
+
+        async function submitForm() {
+            nextBtn.classList.add('sending');
+            nextBtn.disabled = true;
+            nextBtn.innerHTML = '<span class="spinner"></span> <span>جاري الإرسال...</span>';
+            errorMsg.classList.remove('active');
+
+            try {
+                const response = await fetch(FORMSPREE_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(answers)
+                });
+
+                if (response.ok) {
+                    surveyForm.style.display = 'none';
+                    progressContainer.style.display = 'none';
+                    headerSection.style.display = 'none';
+                    thankYou.classList.add('active');
+                } else {
+                    throw new Error('Submit failed');
+                }
+            } catch (err) {
+                errorMsg.classList.add('active');
+                nextBtn.classList.remove('sending');
+                nextBtn.disabled = false;
+                nextBtn.innerHTML = '<span>إرسال</span> <span>✓</span>';
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < totalQuestions) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                submitForm();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 1) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        });
+
+        updateProgress();
+    </script>
+</body>
+</html>
